@@ -141,8 +141,25 @@ OUTROS = {
         'fala': 'Boa noite. Somos a equipe Cortex. Nosso projeto interdisciplinar é com o CRIE, o Centro de Integração Especial de Extrema (MG). Em 20 minutos vamos mostrar o banco das demandas de articulação: como modelamos, como criamos e populamos e as 17 consultas. Cada integrante se apresenta ao começar a sua parte.',
         'conceitos': [('Projeto interdisciplinar', 'O mesmo CRIE é o projeto de Extensão, de Engenharia de Software e do sistema; em BD1 implementamos o núcleo do banco dele.')],
     },
+    'projeto': {
+        'fala': 'Antes do banco, o projeto. É o projeto interdisciplinar do 2º módulo, alinhado à Extensão: um sistema para o CRIE registrar e acompanhar as demandas que nascem nas reuniões de equipe. Todas as disciplinas do módulo trabalham no mesmo sistema; em Banco de Dados I mostramos o núcleo dele, o banco.',
+        'conceitos': [('Projeto interdisciplinar', 'BD1, Engenharia de Software, IHC, POO, Front End e Extensão 2 usam o mesmo tema e a mesma equipe, alinhados ao projeto de extensão.')],
+    },
+    'arquitetura': {
+        'fala': 'Como o sistema é feito: a tela em React pede os dados; a API em Flask confere quem está logado e o que o perfil pode fazer; o SQLAlchemy traduz as classes Python em SQL; e o banco guarda os dados e garante as regras, como chaves estrangeiras e o ENUM do estado.',
+        'conceitos': [('ORM', 'Mapeamento objeto-relacional: cada classe Python vira uma tabela, e o SQL é gerado a partir dela.'), ('JWT', 'Token que o back-end entrega no login e confere em cada pedido.')],
+    },
+    'fluxo': {
+        'fala': 'O caminho de uma demanda: ela nasce na reunião semanal do setor, com prioridade e prazo; um profissional fica responsável, e o assistido é opcional; passa por em andamento ou aguardando terceiros; termina concluída ou cancelada, sem ser apagada. O atendimento do assistido vira evolução, que só se corrige com uma nova versão.',
+        'conceitos': [('Estado', 'ENUM com cinco valores: aberta, em_andamento, aguardando_terceiros, concluida e cancelada. Toda demanda nasce aberta (DEFAULT).')],
+    },
+    'aplica': {
+        'fala': 'Onde o banco aparece no sistema. Todo perfil entra, vê o aviso de prazo próximo, as próprias demandas, busca demandas e registra evoluções. A direção, além disso, cadastra usuários, vê o painel das vencidas e emite os relatórios. Quem é desativado não entra mais, mas a autoria das demandas fica guardada.',
+        'conceitos': [('Perfil', 'Coluna perfil da tabela usuario (ENUM): direcao, assistente_social ou equipe_pedagogica. No back-end em Flask, só a direção gere usuários, emite relatórios e consulta a auditoria.')],
+        'perguntas': [('Como o login é conferido?', 'O banco guarda só o hash: compara SHA2(senha digitada, 256) com senha_hash, e exige ativo = TRUE.')],
+    },
     'roteiro': {
-        'fala': 'São cinco partes: abertura com o CRIE e o recorte; modelagem e scripts; as 17 consultas; manutenção dos dados e o sistema; perguntas. Na parte das consultas, todos falam: cada integrante explica o processamento de 3 ou 4 consultas, como o enunciado pede.',
+        'fala':'São cinco partes: abertura com o CRIE e o recorte; modelagem e scripts; as 17 consultas; manutenção dos dados e o sistema; perguntas. Na parte das consultas, todos falam: cada integrante explica o processamento de 3 ou 4 consultas, como o enunciado pede.',
     },
     'crie': {
         'fala': 'O CRIE atende pessoas com deficiência e se organiza em três setores. Cada setor faz uma reunião semanal; ali aparecem as demandas de articulação: situações que não se resolvem só com os recursos internos e pedem providências com famílias, profissionais ou a rede pública (CRAS, saúde, escola, Conselho Tutelar). O banco precisa garantir três coisas: de onde a demanda veio, em que pé ela está e o histórico.',
@@ -255,6 +272,35 @@ def _lista_def(pares):
 
 def _lista(itens):
     return '<ul>' + ''.join(f'<li>{e(i)}</li>' for i in itens) + '</ul>'
+
+
+# Perguntas "e se" para demonstrar domínio. As marcadas (testado) foram rodadas no MySQL 8.4 em 30/11/2026,
+# com o banco recém-carregado pelos scripts 01 e 02.
+MAIS_PERGUNTAS = {
+    'q09': [('Por que a subconsulta e não o número 29 fixo?', 'Porque o total muda quando entra demanda nova; a subconsulta recalcula sempre. Como não depende da linha de fora, roda uma vez só.')],
+    'q10': [('Por que agrupar por YEAR e MONTH, e não só MONTH?', 'Só MONTH juntaria novembro de 2025 com novembro de 2026. Com o ano, cada mês de cada ano vira um grupo.'),
+            ('COUNT(DISTINCT categoria) conta NULL?', 'Não: ignora NULL. Demanda sem categoria não entra na contagem.')],
+    'q11': [('Dava para usar ORDER BY e LIMIT 1?', 'Dava, mas num empate só uma apareceria. A subconsulta com MIN mostra todas as empatadas.')],
+    'q12': [('Por que a média não vai direto no WHERE?', 'AVG é agregação: sem GROUP BY, só numa subconsulta, que calcula a média de todas as concluídas antes de comparar cada linha.')],
+    'q13': [('Dava com LEFT JOIN?', 'Sim: usuario LEFT JOIN assistido_profissional e WHERE ap.profissional_id IS NULL, mantendo os filtros de ativo e perfil.')],
+    'q14': [('Por que FLOOR e não ROUND?', 'Anos completos: 1,9 ano ainda é 1 ano completo. ROUND daria 2.'),
+            ('Por que COUNT(ap.assistido_id)?', 'Aqui dá o mesmo que COUNT(*), porque o INNER JOIN não deixa NULL; a coluna deixa claro o que se conta.')],
+    'q15': [('E com LEFT JOIN?', 'Aparecem todas as 18 evoluções; as 15 nunca corrigidas ficam com as colunas da nova em NULL (testado).'),
+            ('E se corrigirem de novo a mesma versão?', 'O UNIQUE recusa: ERROR 1062 Duplicate entry. Apontar para uma evolução que não existe dá ERROR 1452, pela FK (testado).')],
+    'q16': [('E sem o IS NOT NULL?', 'Volta vazia, 0 linhas: a lista teria NULL (testado).'),
+            ('Por que HAVING e não WHERE?', 'No WHERE, o MAX dá ERROR 1111 Invalid use of group function: o WHERE roda antes do agrupamento (testado).'),
+            ('Dava com NOT EXISTS?', 'Sim: mesmo resultado, 9 linhas, e sem o risco do NULL (testado).')],
+    'q17': [('E com INNER JOIN?', 'Somem as reuniões 6 e 13, que não originaram demanda: 11 linhas em vez de 13 (testado).'),
+            ('E com COUNT(*)?', 'As reuniões 6 e 13 apareceriam com 1 em vez de 0: COUNT(*) conta a linha completada com NULL (testado).')],
+}
+for _k, _v in MAIS_PERGUNTAS.items():
+    CONSULTA[_k].setdefault('perguntas', []).extend(_v)
+OUTROS['s04'].setdefault('perguntas', []).extend([
+    ('E um estado fora da lista?', 'O ENUM recusa: ERROR 1265 Data truncated (testado).'),
+    ('E uma demanda sem reunião?', 'reuniao_id é NOT NULL: ERROR 1048. Toda demanda nasce numa reunião, o (1,1) do DER (testado).'),
+    ('Como apagaria a reunião, então?', 'Primeiro mudando as demandas de reunião ou apagando-as. ON DELETE CASCADE apagaria o histórico junto; por isso não usamos.')])
+OUTROS['aplica'].setdefault('perguntas', []).append(
+    ('Como mostrar o login no MySQL?', "SELECT id, nome, perfil FROM usuario WHERE email = 'helena.campos@exemplo.test' AND senha_hash = SHA2('ficticia-01', 256) AND ativo = TRUE; volta 1 linha. Senha errada ou usuário inativo (patricia.ribeiro, ficticia-09) voltam vazio."))
 
 
 def montar(ident, parte, extra=None):

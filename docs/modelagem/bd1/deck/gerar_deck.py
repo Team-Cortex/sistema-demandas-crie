@@ -515,6 +515,45 @@ def montar():
           'capa escuro', 'Abertura', 'Vinícius', 'Apresentar a equipe Cortex, o parceiro (CRIE) e o que vamos mostrar: modelagem, scripts e 17 consultas.',
           ident='capa', rotulo='Capa')
 
+    # 1a. O projeto (introdução, antes do roteiro)
+    proj = [('O parceiro', MAGENTA, 'CRIE, Centro de Integração Especial: atende pessoas com deficiência em Extrema (MG).'),
+            ('O sistema', AMARELO, 'Reuniões, demandas, assistidos e evoluções num só lugar, com painel e relatórios para a direção.'),
+            ('Nesta disciplina', TINTA8, 'O núcleo do sistema: o banco de dados, do minimundo às 17 consultas em MySQL.')]
+    cards_p = ''.join(f'<div class="op{" op-tinta" if c == TINTA8 else ""}" style="--c:{c}"><span>{e(o)}</span><p>{e(t)}</p></div>' for o, c, t in proj)
+    slide(titulo('O projeto: o sistema de demandas do CRIE') +
+          '<p class="lead" style="margin-bottom:44px">Projeto interdisciplinar do 2º módulo de ADS, alinhado à Extensão: um sistema para o CRIE registrar e acompanhar as demandas que nascem nas reuniões de equipe.</p>'
+          f'<div class="ops">{cards_p}</div>'
+          '<p class="nota-baixo">Banco de Dados I, Engenharia de Software, IHC, POO, Front End e Extensão 2 trabalham no mesmo sistema.</p>',
+          '', 'Abertura', 'Vinícius', '', ident='projeto', rotulo='O projeto')
+
+    # 1b. Como o sistema é feito
+    arq = [('Tela', CIANO, 'Front-end em React com Vite: o que a equipe do CRIE usa no navegador.'),
+           ('API', AMARELO, 'Back-end em Flask: recebe os pedidos da tela e confere o login com token (JWT).'),
+           ('ORM', ROXO, 'SQLAlchemy: gera o SQL a partir das classes Python; o Flask-Migrate cria as tabelas.'),
+           ('Banco', TINTA8, 'As tabelas deste projeto: usuario, assistido, reuniao, demanda, evolucao e a associativa.')]
+    cards_q = ''.join(f'<div class="op{" op-tinta" if c == TINTA8 else ""}" style="--c:{c}"><span>{e(o)}</span><p>{e(t)}</p></div>' for o, c, t in arq)
+    slide(titulo('Como o sistema é feito') + f'<div class="ops quatro">{cards_q}</div>'
+          '<p class="frase" style="margin-top:72px">A tela pede, a API decide quem pode, o ORM traduz e o banco guarda e garante as regras.</p>',
+          '', 'Abertura', 'Vinícius', '', ident='arquitetura', rotulo='Como o sistema é feito')
+
+    # 1c. O caminho de uma demanda
+    fluxo = [('1', 'Reunião', 'cada setor se reúne toda semana', MAGENTA), ('2', 'Demanda', 'nasce na reunião, com prioridade e prazo', AMARELO),
+             ('3', 'Responsável', 'um profissional assume; o assistido é opcional', CIANO), ('4', 'Andamento', 'em andamento ou aguardando terceiros', ROXO),
+             ('5', 'Fim', 'concluída ou cancelada; nada se apaga', VERDE), ('6', 'Evolução', 'o atendimento fica registrado; corrige-se com nova versão', TINTA8)]
+    passos_f = ''.join(f'<div class="passo" style="--c:{c}"><b>{n} · {e(t)}</b><span>{e(d)}</span></div>' for n, t, d, c in fluxo)
+    slide(titulo('O caminho de uma demanda no sistema') + f'<div class="pipeline">{passos_f}</div>'
+          '<p class="frase">Cada passo é uma tabela ou coluna do banco: reuniao, demanda, usuario, estado e evolucao.</p>',
+          '', 'Abertura', 'Vinícius', '', ident='fluxo', rotulo='O caminho de uma demanda')
+
+    # 1d. Onde o banco se aplica
+    apl = [('Todos os perfis', CIANO, 'Entram e veem o aviso de prazo próximo (Q04) e as próprias demandas (Q07); buscam demandas (Q01, Q05) e registram evoluções, com retificação (Q15, Q16).'),
+           ('Direção', ROXO, 'Além disso, cadastra usuários, vê o painel das vencidas (Q03, Q11), emite os relatórios (Q08 a Q10, Q12) e consulta a auditoria.'),
+           ('Usuário inativo', TINTA8, 'Não entra mais: é desativado (ativo = FALSE) em vez de apagado, e a autoria das demandas fica guardada.')]
+    cards_a = ''.join(f'<div class="op{" op-tinta" if c == TINTA8 else ""}" style="--c:{c}"><span>{e(o)}</span><p>{e(t)}</p></div>' for o, c, t in apl)
+    slide(titulo('Onde o banco se aplica no sistema') + f'<div class="ops">{cards_a}</div>'
+          '<p class="nota-baixo">Perfis da coluna perfil: direção, assistente social e equipe pedagógica. O login compara SHA2(senha, 256) com senha_hash. Mesmas tabelas e colunas do back-end em Flask.</p>',
+          '', 'Abertura', 'Vinícius', '', ident='aplica', rotulo='Onde o banco se aplica')
+
     # 2. Roteiro
     def seg(t):
         m, s = t.split(':')
@@ -966,7 +1005,7 @@ h3{font:600 28px/1.2 'Archivo',sans-serif;color:var(--t8);margin:0 0 20px}
 .q-nota{font-size:24px;color:var(--cinza);margin-top:12px}
 
 /* manutenção, sistema, critérios */
-.ops{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.ops{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}.ops.quatro{grid-template-columns:repeat(4,1fr)}
 .op{background:var(--papel);border-top:10px solid var(--c);padding:36px 38px 40px;min-height:370px}
 .op span{display:block;font:600 32px 'IBM Plex Mono',monospace;color:var(--t8);margin-bottom:18px}.op p{font-size:31px;line-height:1.38;color:var(--t8)}
 .op-tinta{background:var(--t8);border-top-color:var(--mag)}.op-tinta span{color:var(--papel)}.op-tinta p{color:var(--ce)}
@@ -1097,7 +1136,7 @@ body.leitura .q-corpo{grid-template-columns:1fr!important;--fs:24px!important;--
 body.leitura .q-corpo>*{min-width:0}
 body.leitura .sql,body.leitura .q-res{overflow-x:auto;max-width:100%}
 /* manutenção, sistema, critérios */
-body.leitura .ops{grid-template-columns:1fr;gap:24px}
+body.leitura .ops,body.leitura .ops.quatro{grid-template-columns:1fr;gap:24px}
 body.leitura .op{min-height:0;padding:28px 30px 32px}body.leitura .op p{font-size:28px}
 body.leitura .sistema{grid-template-columns:1fr;gap:40px}
 body.leitura .tela img{width:100%;height:auto}
