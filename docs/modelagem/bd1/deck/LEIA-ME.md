@@ -19,6 +19,16 @@
 
 O roteiro de fala, com quem apresenta cada slide, está no `GUIA_APRESENTACAO.md` da pasta do BD1.
 
+## No celular
+
+Em tela pequena (até 700 px de largura, ou celular e tablet até 900 px; celular deitado também), o deck abre no **modo leitura**:
+- os slides ficam um embaixo do outro, com as grades em uma coluna e letra de leitura (o texto de 24 px vira de 12 a 15 px na tela);
+- o DER, o SQL e as tabelas de resultado rolam para o lado ("Arraste para o lado");
+- embaixo de cada slide, **Notas de quem fala** abre as notas do apresentador;
+- a barra do topo pula para qualquer slide e tem o botão **Ver em slides**.
+
+No modo slides, o celular mostra os botões **Notas** e **Modo leitura**, e deslizar o dedo passa os slides. A escolha vale até fechar a aba; `?modo=leitura` ou `?modo=slides` no endereço forçam um dos dois. A janela do apresentador (tecla P) nunca entra no modo leitura. Em 1920×1080 nada muda: os 38 slides saem idênticos pixel a pixel aos da versão sem o modo leitura.
+
 ## Como gerar de novo
 
 ```
