@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { ArrowLeft } from 'lucide-react'
-import cliente, { apagarRascunho, guardarRascunho, lerRascunho, mensagemDeErro } from '../../api/cliente'
+import cliente from '../../api/cliente'
 import CampoDemanda from '../../components/CampoDemanda'
 import Carregando from '../../components/Carregando'
 import ErroConsulta from '../../components/ErroConsulta'
@@ -12,7 +11,7 @@ export default function FormEvolucao() {
   const { id, assistidoId } = useParams()
   const navegar = useNavigate()
   const chave = id ? 'retificar-evolucao-' + id : 'lancar-evolucao-' + assistidoId
-  const [rascunho, setRascunho] = useState(lerRascunho(chave))
+  const [rascunho, setRascunho] = useState(cliente.lerRascunho(chave))
   const [origem, setOrigem] = useState(null)
   const [tentativa, setTentativa] = useState(0)
   const [erroConsulta, setErroConsulta] = useState('')
@@ -27,7 +26,7 @@ export default function FormEvolucao() {
         const resposta = await cliente.get(id ? '/api/evolucoes/' + id : '/api/assistidos/' + assistidoId + '/ficha')
         setOrigem(resposta.data)
       } catch (falha) {
-        setErroConsulta(mensagemDeErro(falha))
+        setErroConsulta(cliente.mensagemDeErro(falha))
       }
     }
     buscarOrigem()
@@ -47,7 +46,7 @@ export default function FormEvolucao() {
     const { name, value } = evento.target
     const atual = { ...campos, [name]: value }
     setRascunho(atual)
-    guardarRascunho(chave, atual)
+    cliente.guardarRascunho(chave, atual)
     setErros({ ...erros, [name]: '' })
     setErroServidor('')
   }
@@ -86,17 +85,17 @@ export default function FormEvolucao() {
     try {
       const resposta = id ? await cliente.patch('/api/evolucoes/' + id, mudancas) :
         await cliente.post('/api/assistidos/' + assistidoId + '/evolucoes', valores)
-      apagarRascunho(chave)
+      cliente.apagarRascunho(chave)
       navegar('/evolucoes/' + resposta.data.id, { replace: true, state: { mensagem: id ? 'Evolução retificada.' : 'Evolução lançada.' } })
     } catch (falha) {
-      setErroServidor(mensagemDeErro(falha))
+      setErroServidor(cliente.mensagemDeErro(falha))
       setSalvando(false)
     }
   }
 
   return (
     <div className={styles.pagina}>
-      <Link className={styles.voltar} to={id ? '/evolucoes/' + id : '/assistidos/' + assistidoId}><ArrowLeft size={17} aria-hidden="true" />{id ? 'Versões da evolução' : 'Ficha do assistido'}</Link>
+      <Link className="voltar" to={id ? '/evolucoes/' + id : '/assistidos/' + assistidoId}>{id ? 'Voltar para as versões da evolução' : 'Voltar para a ficha do assistido'}</Link>
       <h1>{id ? 'Retificar evolução' : 'Lançar evolução'}</h1>
       {erroConsulta ? <ErroConsulta mensagem={erroConsulta} tentarNovamente={tentarNovamente} /> : !origem ? <Carregando /> :
         id && !origem.vigente ? <p className={styles.painel}>Esta versão já foi retificada. <Link className={styles.link} to={'/evolucoes/' + origem.retificada_por_id}>Ver versão seguinte</Link></p> :

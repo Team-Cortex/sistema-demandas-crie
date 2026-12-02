@@ -1,27 +1,27 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import {
-  CalendarDays, CalendarRange, ClipboardList, ContactRound, FileText, FolderOpen, History,
-  LayoutDashboard, LogOut, Menu, Send, UserRound, UsersRound, X,
-} from 'lucide-react'
-import cliente, { apagarSessao, lerSessao } from '../../api/cliente'
-import { dataCurta, hojeCrie, perfis } from '../../dominio'
-import classes from './RootLayout.module.css'
+import cliente from '../../api/cliente'
+import { perfis } from '../../dominio'
+import styles from './RootLayout.module.css'
+
+// RF02 e RNF05: o computador é compartilhado, então 15 minutos sem uso encerram a sessão.
+const limiteInatividade = 15 * 60 * 1000
+const atividades = ['click', 'keydown', 'mousemove', 'touchstart']
 
 const navegacao = [
-  { rota: '/', texto: 'Painel', icone: LayoutDashboard },
-  { rota: '/minhas', texto: 'Minhas demandas', icone: ClipboardList },
-  { rota: '/demandas', texto: 'Demandas', icone: FolderOpen },
-  { rota: '/reunioes', texto: 'Reuniões', icone: CalendarRange },
-  { rota: '/assistidos', texto: 'Assistidos', icone: ContactRound },
-  { rota: '/encaminhamentos', texto: 'Encaminhamentos', icone: Send },
-  { rota: '/usuarios', texto: 'Usuários', icone: UsersRound, direcao: true },
-  { rota: '/relatorios', texto: 'Relatórios', icone: FileText, direcao: true },
-  { rota: '/auditoria', texto: 'Auditoria', icone: History, direcao: true },
+  { rota: '/', texto: 'Painel' },
+  { rota: '/minhas', texto: 'Minhas demandas' },
+  { rota: '/demandas', texto: 'Demandas' },
+  { rota: '/reunioes', texto: 'Reuniões' },
+  { rota: '/assistidos', texto: 'Assistidos' },
+  { rota: '/encaminhamentos', texto: 'Encaminhamentos' },
+  { rota: '/usuarios', texto: 'Usuários', direcao: true },
+  { rota: '/relatorios', texto: 'Relatórios', direcao: true },
+  { rota: '/auditoria', texto: 'Auditoria', direcao: true },
 ]
 
 export default function RootLayout() {
-  const { usuario, token } = lerSessao()
+  const { usuario, token } = cliente.lerSessao()
   const { pathname, search } = useLocation()
   const navegar = useNavigate()
   const [menuAberto, setMenuAberto] = useState(false)
@@ -29,6 +29,40 @@ export default function RootLayout() {
   // As telas de evolução ficam dentro de Assistidos no menu.
   const secao = pathname.split('/')[1]
   const rotaAtual = secao === 'evolucoes' ? '/assistidos' : '/' + secao
+
+  // Montagem: liga o relógio e os ouvintes de atividade. Desmontagem (o return): desliga tudo, senão o
+  // relógio continuaria correndo depois de sair do layout (Aula 08).
+  useEffect(() => {
+    if (!token) return
+    let relogio
+
+    async function encerrarPorInatividade() {
+      try {
+        // O servidor também invalida o token, para ninguém reaproveitar a sessão.
+        await cliente.post('/api/auth/logout', null, { timeout: 8000 })
+      } catch {
+        // Sem resposta do servidor, a sessão sai deste navegador mesmo assim.
+      }
+      // Como no 401, só a sessão sai: o rascunho volta para quem entrar de novo com a mesma conta (RNF16).
+      cliente.esquecerSessao()
+      navegar('/entrar', {
+        replace: true,
+        state: { aviso: 'Sua sessão foi encerrada por inatividade. Entre de novo.', destino: pathname + search },
+      })
+    }
+
+    function reiniciarRelogio() {
+      clearTimeout(relogio)
+      relogio = setTimeout(encerrarPorInatividade, limiteInatividade)
+    }
+
+    reiniciarRelogio()
+    atividades.forEach(atividade => window.addEventListener(atividade, reiniciarRelogio))
+    return () => {
+      clearTimeout(relogio)
+      atividades.forEach(atividade => window.removeEventListener(atividade, reiniciarRelogio))
+    }
+  }, [token, navegar, pathname, search])
 
   async function sair() {
     setSaindo(true)
@@ -40,7 +74,7 @@ export default function RootLayout() {
         aviso = 'Você saiu deste navegador. O servidor não confirmou o encerramento da sessão.'
       }
     }
-    apagarSessao()
+    cliente.apagarSessao()
     navegar('/entrar', { replace: true, state: { aviso } })
   }
 
@@ -62,43 +96,35 @@ export default function RootLayout() {
   if (!token) return <Navigate to="/entrar" replace state={{ destino: pathname + search }} />
 
   return (
-    <div className={classes.layout}>
-      <a className={classes.pular} href="#conteudo">Ir para o conteúdo</a>
-      <aside className={classes.lateral} onKeyDown={fecharComEsc}>
-        <div className={classes.cabecalhoMenu}>
-          <Link to="/" className={classes.marca} onClick={fecharMenu} aria-label="CRIE — ir para o painel">
+    <div className={styles.layout}>
+      <a className={styles.pular} href="#conteudo">Ir para o conteúdo</a>
+      <aside className={styles.lateral} onKeyDown={fecharComEsc}>
+        <div className={styles.cabecalhoMenu}>
+          <Link to="/" className={styles.marca} onClick={fecharMenu} aria-label="CRIE, ir para o painel">
             <img src="/crie-logo-oficial.png" alt="CRIE" width="107" height="50" />
           </Link>
-          <button type="button" id="botao-menu" className={classes.menu} aria-expanded={menuAberto}
+          <button type="button" id="botao-menu" className={styles.menu} aria-expanded={menuAberto}
             aria-controls="navegacao" onClick={alternarMenu}>
-            {menuAberto ? <X size={19} aria-hidden="true" /> : <Menu size={19} aria-hidden="true" />} Menu
+            {menuAberto ? 'Fechar menu' : 'Menu'}
           </button>
         </div>
-        <div id="navegacao" className={menuAberto ? classes.navegacaoAberta : classes.navegacao}>
-          <nav aria-label="Navegação principal">
-            {navegacao.filter(item => !item.direcao || usuario.perfil === 'direcao').map(({ rota, texto, icone: Icone }) => (
-              <Link key={rota} to={rota} className={rotaAtual === rota ? classes.ativo : undefined}
-                aria-current={rotaAtual === rota ? 'page' : undefined} onClick={fecharMenu}>
-                <Icone size={20} strokeWidth={1.8} aria-hidden="true" /> {texto}
-              </Link>
-            ))}
-          </nav>
-        </div>
+        <nav id="navegacao" className={menuAberto ? styles.navegacaoAberta : styles.navegacao} aria-label="Navegação principal">
+          {navegacao.filter(item => !item.direcao || usuario.perfil === 'direcao').map(({ rota, texto }) => (
+            <Link key={rota} to={rota} className={rotaAtual === rota ? styles.ativo : undefined}
+              aria-current={rotaAtual === rota ? 'page' : undefined} onClick={fecharMenu}>
+              {texto}
+            </Link>
+          ))}
+        </nav>
       </aside>
-      <div className={classes.area}>
-        <header className={classes.topo}>
-          <div className={classes.usuario}>
-            <span className={classes.avatar}><UserRound size={21} aria-hidden="true" /></span>
-            <div><strong>Olá, {usuario.nome.split(' ')[0]}</strong><span>{perfis[usuario.perfil]}</span></div>
-          </div>
-          <div className={classes.fimTopo}>
-            <div className={classes.data}><CalendarDays size={17} aria-hidden="true" />{dataCurta(hojeCrie())}</div>
-            <button className={classes.sair} type="button" onClick={sair} disabled={saindo}>
-              <LogOut size={19} aria-hidden="true" />{saindo ? 'Saindo…' : 'Sair'}
-            </button>
-          </div>
+      <div className={styles.area}>
+        <header className={styles.topo}>
+          <p className={styles.usuario}>{usuario.nome} <span>({perfis[usuario.perfil]})</span></p>
+          <button className="botao botao-secundario" type="button" onClick={sair} disabled={saindo}>
+            {saindo ? 'Saindo…' : 'Sair'}
+          </button>
         </header>
-        <main className={classes.conteudo} id="conteudo" tabIndex={-1}>
+        <main className={styles.conteudo} id="conteudo" tabIndex={-1}>
           {/* A chave faz cada endereço abrir a tela do zero, sem estado da tela anterior. */}
           <Outlet key={pathname + search} />
         </main>

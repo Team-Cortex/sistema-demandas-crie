@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
-import { CalendarDays, ChevronRight, Plus } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import cliente, { mensagemDeErro, lerRascunho, guardarRascunho } from '../../api/cliente'
+import cliente from '../../api/cliente'
 import Carregando from '../../components/Carregando'
 import ErroConsulta from '../../components/ErroConsulta'
 import { dataCurta, setores } from '../../dominio'
@@ -9,7 +8,7 @@ import styles from './Reunioes.module.css'
 
 export default function Reunioes() {
   // O setor escolhido fica no rascunho para voltar depois que a sessão é renovada.
-  const [setor, setSetor] = useState(lerRascunho('setor-reunioes') || '')
+  const [setor, setSetor] = useState(cliente.lerRascunho('setor-reunioes') || '')
   const [reunioes, setReunioes] = useState(null)
   const [erro, setErro] = useState('')
   const [tentativa, setTentativa] = useState(0)
@@ -20,7 +19,7 @@ export default function Reunioes() {
         const resposta = await cliente.get('/api/reunioes', { params: setor ? { setor } : {} })
         setReunioes(resposta.data)
       } catch (falha) {
-        setErro(mensagemDeErro(falha))
+        setErro(cliente.mensagemDeErro(falha))
       }
     }
     buscarReunioes()
@@ -30,7 +29,7 @@ export default function Reunioes() {
     setReunioes(null)
     setErro('')
     setSetor(evento.target.value)
-    guardarRascunho('setor-reunioes', evento.target.value)
+    cliente.guardarRascunho('setor-reunioes', evento.target.value)
   }
 
   function tentarNovamente() {
@@ -42,7 +41,7 @@ export default function Reunioes() {
     <div className={styles.pagina}>
       <header className={styles.cabecalho}>
         <h1>Reuniões</h1>
-        <Link to="/reunioes/nova" className="botao-primario"><Plus aria-hidden="true" size={18} />Registrar reunião</Link>
+        <Link to="/reunioes/nova" className="botao-primario">Registrar reunião</Link>
       </header>
       <section className={styles.painel} aria-label="Lista de reuniões">
         <div className={styles.filtro}>
@@ -59,9 +58,8 @@ export default function Reunioes() {
             {reunioes.map(reuniao => (
               <li key={reuniao.id}>
                 <Link to={'/reunioes/' + reuniao.id} className={styles.linha}>
-                  <span className={styles.icone}><CalendarDays size={20} aria-hidden="true" /></span>
-                  <span><strong>{dataCurta(reuniao.data)} · {setores[reuniao.setor]}</strong><small>Participantes: {reuniao.participantes.map(pessoa => pessoa.nome).join(', ')}</small></span>
-                  <ChevronRight size={18} aria-hidden="true" />
+                  <strong>{dataCurta(reuniao.data)}, {setores[reuniao.setor]}</strong>
+                  <small>Participantes: {reuniao.participantes.map(pessoa => pessoa.nome).join(', ')}</small>
                 </Link>
               </li>
             ))}
