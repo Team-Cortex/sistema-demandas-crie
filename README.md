@@ -1,8 +1,12 @@
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Team-Cortex/sistema-demandas-crie/main/frontend/public/crie-logo-oficial.png" alt="Logotipo do CRIE" width="150">
+</p>
+
 # sistema-demandas-crie
 
-Sistema web para registro e acompanhamento das demandas levantadas nas reuniões de equipe do **CRIE — Centro de Integração Especial / APAE de Extrema**.
+Sistema web para registro e acompanhamento das demandas levantadas nas reuniões de equipe do **CRIE (Centro de Integração Especial), da APAE de Extrema**.
 
-Projeto de extensão curricularizada do curso de Tecnologia em Análise e Desenvolvimento de Sistemas do **IFSP — Câmpus Bragança Paulista**, disciplina Extensão como Metodologia de Ensino 2 (BRAEXT2), sob orientação do Prof. Luiz Gustavo Diniz de Oliveira Véras.
+Projeto de extensão curricularizada do curso de Tecnologia em Análise e Desenvolvimento de Sistemas do **IFSP, Câmpus Bragança Paulista**, disciplina Extensão como Metodologia de Ensino 2 (BRAEXT2), sob orientação do Prof. Luiz Gustavo Diniz de Oliveira Véras.
 
 **Sistema publicado:** [https://sistema-demandas-crie.vercel.app](https://sistema-demandas-crie.vercel.app) (interface React e API Flask no mesmo endereço; a API responde em `/api`).
 
@@ -66,7 +70,6 @@ sistema-demandas-crie/
 | [`docs/modelagem/bd1/`](docs/modelagem/bd1/) | Banco de Dados 1: documento ABNT, DER, slides e guia do seminário; scripts SQL em [`docs/modelagem/sql/`](docs/modelagem/sql/) |
 | [`docs/relatorios/`](docs/relatorios/) | Relatórios de projeto de Extensão (v1 a v3) |
 | [`docs/CREDITOS-UI.md`](docs/CREDITOS-UI.md) | Origem e licença do logotipo e da fonte da interface |
-| [`entregas/`](entregas/) | Exigências oficiais e checklist de entrega por disciplina (pasta trazida pelo PR #20; o link funciona depois do merge dele) |
 
 ---
 
@@ -169,7 +172,7 @@ Depois de `python seed.py`, entre em http://localhost:5173 com uma destas contas
 | Assistente social | Bruna Fictícia | `assistente.social@exemplo.test` | `SEED_SENHA_PADRAO` |
 | Equipe pedagógica | Carlos Fictício | `pedagogico@exemplo.test` | `SEED_SENHA_PADRAO` |
 
-A carga traz dois assistidos, uma reunião por setor, demandas em todos os estados (duas já vencidas), evoluções e encaminhamentos, todos fictícios. No sistema publicado não há contas de demonstração: as contas são cadastradas pela direção.
+A carga traz dois assistidos, uma reunião por setor, demandas em todos os estados (duas já vencidas), evoluções e encaminhamentos, todos fictícios. No sistema publicado, a tela de entrada tem o **acesso rápido para demonstração**, que entra com um usuário fictício de cada perfil (ligado pela variável `DEMO_ACESSO_RAPIDO`); as contas reais são cadastradas pela direção.
 
 ### O que cada perfil faz
 
@@ -253,4 +256,4 @@ O SQLite3 não precisa de instalação: o módulo `sqlite3` já vem com o Python
 
 ## Licença
 
-MIT — ver [`LICENSE`](LICENSE).
+MIT. Ver [`LICENSE`](LICENSE).
