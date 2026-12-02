@@ -1,8 +1,12 @@
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Team-Cortex/sistema-demandas-crie/main/frontend/public/crie-logo-oficial.png" alt="Logotipo do CRIE" width="150">
+</p>
+
 # sistema-demandas-crie
 
-Sistema web para registro e acompanhamento das demandas levantadas nas reuniões de equipe do **CRIE — Centro de Integração Especial / APAE de Extrema**.
+Sistema web para registro e acompanhamento das demandas levantadas nas reuniões de equipe do **CRIE (Centro de Integração Especial), da APAE de Extrema**.
 
-Projeto de extensão curricularizada do curso de Tecnologia em Análise e Desenvolvimento de Sistemas do **IFSP — Câmpus Bragança Paulista**, disciplina Extensão como Metodologia de Ensino 2 (BRAEXT2), sob orientação do Prof. Luiz Gustavo Diniz de Oliveira Véras.
+Projeto de extensão curricularizada do curso de Tecnologia em Análise e Desenvolvimento de Sistemas do **IFSP, Câmpus Bragança Paulista**, disciplina Extensão como Metodologia de Ensino 2 (BRAEXT2), sob orientação do Prof. Luiz Gustavo Diniz de Oliveira Véras.
 
 ---
 
@@ -89,6 +93,24 @@ python seed.py              # opcional: dados fictícios de demonstração
 flask run
 ```
 
+#### Bibliotecas da API (back-end)
+
+| Biblioteca | Versão pedida (`requirements.txt`) | Versão testada em 01/12/2026 | Uso |
+| --- | --- | --- | --- |
+| Flask | >=3.0,<4 | 3.1.3 | Servidor HTTP, Blueprints das rotas e a fábrica `create_app()` |
+| Flask-SQLAlchemy | >=3.1,<4 | 3.1.1 | ORM: as classes de `backend/app/models` viram tabelas |
+| Flask-Migrate | >=4.0,<5 | 4.1.0 | Migrações com Alembic (`flask db upgrade`) |
+| Flask-JWT-Extended | >=4.6,<5 | 4.7.4 | Login por token (JWT), sessão e logout |
+| Flask-Cors | >=4.0,<6 | 5.0.1 | Libera só as origens de `CORS_ORIGINS` no desenvolvimento local |
+| marshmallow | >=3.21,<4 | 3.26.2 | Schemas: validação do corpo recebido e formato do JSON de saída |
+| python-dotenv | >=1.0,<2 | 1.2.4 | Lê o arquivo `.env` local |
+| psycopg[binary] | >=3.2,<4 | 3.3.9 | Driver do PostgreSQL |
+| pytest | >=8.0,<9 | 8.4.2 | Testes automatizados (577 passando em 01/12/2026) |
+
+Instalação: `pip install -r backend/requirements.txt`. Na Vercel, a função `api/index.py` usa o `requirements.txt` da raiz (a mesma lista, sem o pytest). O Werkzeug (hash da senha) e o SQLAlchemy vêm junto com o Flask e o Flask-SQLAlchemy.
+
+Banco: PostgreSQL em produção (variável `DATABASE_URL` na Vercel) e SQLite3 em memória nos testes (`TestingConfig`), com o mesmo código, pelo SQLAlchemy.
+
 ### Front-end de demandas
 
 Com a API local em execução, abra outro terminal na raiz do repositório. Use Node.js 22.13 ou superior em uma versão LTS compatível e instale as versões registradas no lockfile.
@@ -147,4 +169,4 @@ As origens do logotipo, da tipografia e dos ícones estão nos [créditos da int
 
 ## Licença
 
-MIT — ver [`LICENSE`](LICENSE).
+MIT. Ver [`LICENSE`](LICENSE).
